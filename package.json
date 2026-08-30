@@ -1,0 +1,784 @@
+{
+  "name": "qwen38-max-swarm",
+  "displayName": "Qwen3.8 Max Swarm",
+  "description": "端末内で完全無料で動く Qwen3.8 Max に、プロジェクト作成・コード生成・Web検索・最大1000体の並列協調作業をさせる VS Code 拡張機能",
+  "version": "1.0.0",
+  "publisher": "qwen38max",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.85.0",
+    "node": ">=18"
+  },
+  "categories": [
+    "AI",
+    "Chat",
+    "Programming Languages",
+    "Machine Learning",
+    "Other"
+  ],
+  "keywords": [
+    "qwen",
+    "qwen3",
+    "local llm",
+    "offline",
+    "agent",
+    "swarm",
+    "multi-agent",
+    "free"
+  ],
+  "icon": "media/icon.png",
+  "main": "./dist/extension.js",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "qwen38max",
+          "title": "Qwen3.8 Max",
+          "icon": "media/activity-icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "qwen38max": [
+        {
+          "type": "webview",
+          "id": "qwen38max.chatView",
+          "name": "チャット",
+          "icon": "media/activity-icon.svg"
+        },
+        {
+          "id": "qwen38max.agentsView",
+          "name": "エージェント (最大1000体)",
+          "icon": "media/activity-icon.svg"
+        },
+        {
+          "id": "qwen38max.modelsView",
+          "name": "モデル",
+          "icon": "media/activity-icon.svg"
+        },
+        {
+          "id": "qwen38max.runtimeView",
+          "name": "ランタイム",
+          "icon": "media/activity-icon.svg"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "qwen38max.openChat",
+        "title": "Qwen3.8 Max: チャットを開く",
+        "icon": "$(comment-discussion)"
+      },
+      {
+        "command": "qwen38max.openSwarm",
+        "title": "Qwen3.8 Max: スウォーム監視パネルを開く",
+        "icon": "$(organization)"
+      },
+      {
+        "command": "qwen38max.setupRuntime",
+        "title": "Qwen3.8 Max: ランタイムとモデルをダウンロード (初回セットアップ)"
+      },
+      {
+        "command": "qwen38max.startRuntime",
+        "title": "Qwen3.8 Max: ローカルエンジンを起動"
+      },
+      {
+        "command": "qwen38max.stopRuntime",
+        "title": "Qwen3.8 Max: ローカルエンジンを停止"
+      },
+      {
+        "command": "qwen38max.runtimeStatus",
+        "title": "Qwen3.8 Max: ランタイム状態を表示"
+      },
+      {
+        "command": "qwen38max.createProject",
+        "title": "Qwen3.8 Max: プロジェクトを作成させる"
+      },
+      {
+        "command": "qwen38max.startSwarmTask",
+        "title": "Qwen3.8 Max: スウォームにタスクを依頼する"
+      },
+      {
+        "command": "qwen38max.stopSwarm",
+        "title": "Qwen3.8 Max: スウォームを停止"
+      },
+      {
+        "command": "qwen38max.webSearch",
+        "title": "Qwen3.8 Max: Web検索 (最新情報)"
+      },
+      {
+        "command": "qwen38max.explainSelection",
+        "title": "Qwen3.8 Max: 選択範囲を説明させる"
+      },
+      {
+        "command": "qwen38max.editSelection",
+        "title": "Qwen3.8 Max: 選択範囲を書き換えさせる"
+      },
+      {
+        "command": "qwen38max.showLogs",
+        "title": "Qwen3.8 Max: ログを表示"
+      },
+      {
+        "command": "qwen38max.newSession",
+        "title": "Qwen3.8 Max: 新しいチャットセッション",
+        "icon": "$(add)"
+      },
+      {
+        "command": "qwen38max.agents.focus",
+        "title": "Qwen3.8 Max: エージェントの思考を見る"
+      },
+      {
+        "command": "qwen38max.agents.refresh",
+        "title": "Qwen3.8 Max: エージェント一覧を更新",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "qwen38max.compactNow",
+        "title": "会話履歴をいま要約して圧縮する",
+        "category": "Qwen3.8 Max",
+        "icon": "$(archive)"
+      },
+      {
+        "command": "qwen38max.showContextUsage",
+        "title": "コンテキスト使用状況と自動要約の履歴を表示",
+        "category": "Qwen3.8 Max",
+        "icon": "$(dashboard)"
+      },
+      {
+        "command": "qwen38max.models.install",
+        "title": "Qwen3.8 Max: モデルを追加 (いつでも実行可)",
+        "icon": "$(cloud-download)"
+      },
+      {
+        "command": "qwen38max.models.select",
+        "title": "Qwen3.8 Max: 使用するモデルを選択・切り替え",
+        "icon": "$(chip)"
+      },
+      {
+        "command": "qwen38max.models.show",
+        "title": "Qwen3.8 Max: 端末内のモデル一覧を表示"
+      },
+      {
+        "command": "qwen38max.models.remove",
+        "title": "Qwen3.8 Max: モデルを削除して容量を空ける",
+        "icon": "$(trash)"
+      },
+      {
+        "command": "qwen38max.models.refresh",
+        "title": "Qwen3.8 Max: モデル一覧を更新",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "qwen38max.models.use",
+        "title": "Qwen3.8 Max: このモデルに切り替える",
+        "icon": "$(play)"
+      },
+      {
+        "command": "qwen38max.showMemoryPlan",
+        "title": "RAM 使用量の計画を表示",
+        "category": "Qwen3.8 Max"
+      },
+      {
+        "command": "qwen38max.showSpeedPlan",
+        "title": "速度の計画を表示",
+        "category": "Qwen3.8 Max"
+      },
+      {
+        "command": "qwen38max.showResidencyPlan",
+        "title": "RAM 常駐量の内訳と削減の上限を表示",
+        "category": "Qwen3.8 Max"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "qwen38max.newSession",
+          "when": "view == qwen38max.chatView",
+          "group": "navigation@1"
+        },
+        {
+          "command": "qwen38max.openSwarm",
+          "when": "view == qwen38max.agentsView",
+          "group": "navigation@1"
+        },
+        {
+          "command": "qwen38max.agents.refresh",
+          "when": "view == qwen38max.agentsView",
+          "group": "navigation@2"
+        },
+        {
+          "command": "qwen38max.compactNow",
+          "when": "view == qwen38max.chatView",
+          "group": "navigation@5"
+        },
+        {
+          "command": "qwen38max.models.install",
+          "when": "view == qwen38max.modelsView",
+          "group": "navigation@1"
+        },
+        {
+          "command": "qwen38max.models.select",
+          "when": "view == qwen38max.modelsView",
+          "group": "navigation@2"
+        },
+        {
+          "command": "qwen38max.models.refresh",
+          "when": "view == qwen38max.modelsView",
+          "group": "navigation@3"
+        },
+        {
+          "command": "qwen38max.models.install",
+          "when": "view == qwen38max.runtimeView",
+          "group": "navigation@1"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "qwen38max.agents.focus",
+          "when": "view == qwen38max.agentsView && viewItem == qwenAgent",
+          "group": "inline"
+        },
+        {
+          "command": "qwen38max.models.use",
+          "when": "view == qwen38max.modelsView && viewItem == qwenModel",
+          "group": "inline"
+        },
+        {
+          "command": "qwen38max.models.remove",
+          "when": "view == qwen38max.modelsView && viewItem == qwenModel",
+          "group": "inline"
+        }
+      ],
+      "editor/context": [
+        {
+          "command": "qwen38max.explainSelection",
+          "group": "qwen38max@1",
+          "when": "editorHasSelection"
+        },
+        {
+          "command": "qwen38max.editSelection",
+          "group": "qwen38max@2",
+          "when": "editorHasSelection"
+        }
+      ]
+    },
+    "keybindings": [
+      {
+        "command": "qwen38max.openChat",
+        "key": "ctrl+alt+q",
+        "mac": "cmd+alt+q"
+      },
+      {
+        "command": "qwen38max.openSwarm",
+        "key": "ctrl+alt+w",
+        "mac": "cmd+alt+w"
+      }
+    ],
+    "configuration": {
+      "title": "Qwen3.8 Max Swarm",
+      "properties": {
+        "qwen38max.runtime.backend": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "lmstudio",
+            "ollama",
+            "llamacpp",
+            "custom"
+          ],
+          "default": "auto",
+          "markdownDescription": "推論バックエンド。\n\n`auto` は **起動中の LM Studio を最優先で検出**し、無ければ Ollama → llama.cpp の順に自動検出・自動ダウンロードします。\n\n`lmstudio` は LM Studio / LM Studio Bionic のローカルサーバーに接続します (モデル識別子は `/v1/models` から自動取得)。\n\n`custom` は任意の OpenAI 互換エンドポイントを直接使います。",
+          "enumDescriptions": [
+            "自動検出 (起動中の LM Studio → Ollama → llama.cpp)",
+            "LM Studio / LM Studio Bionic の OpenAI 互換サーバーを使う",
+            "Ollama を使う (無ければ自動導入)",
+            "llama.cpp を使う (無ければ自動導入)",
+            "任意の OpenAI 互換エンドポイントを使う"
+          ]
+        },
+        "qwen38max.runtime.modelTier": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "nano",
+            "small",
+            "medium",
+            "large",
+            "xlarge"
+          ],
+          "enumDescriptions": [
+            "搭載メモリから自動選択",
+            "Qwen3.8-2B-Distill Q4_K_M — 約1.3GB / 4GB+ (低スペック端末向け)",
+            "Qwen3.8-9B-Distill Q4_K_M — 約5.8GB / 12GB+",
+            "Qwen3.8-27B 本体 UD-Q2_K_XL — 約9.8GB / 16GB+ (省メモリ量子化)",
+            "Qwen3.8-27B 本体 UD-Q4_K_M — 約16.5GB / 32GB+ (推奨)",
+            "Qwen3.8-27B 本体 Q8_0 — 約29GB / 48GB+ (高性能端末向け)"
+          ],
+          "default": "auto",
+          "markdownDescription": "端末内に取得する Qwen3.8 の重みサイズ。`auto` は搭載メモリから自動選択します。\n\n本体モデルは [Qwen/Qwen3.8-27B](https://huggingface.co/Qwen/Qwen3.8-27B) (Apache-2.0)。27B が載らない端末では Qwen3.8 蒸留モデル (9B / 2B) が選ばれます。\n\n> `runtime.selectedModel` でモデルを明示選択している場合、この設定より**そちらが優先**されます。"
+        },
+        "qwen38max.runtime.selectedModel": {
+          "type": "string",
+          "default": "",
+          "markdownDescription": "**使用するモデル**。空欄なら端末のメモリに応じて自動選択します。\n\n通常はこの欄を直接編集せず、コマンド **「Qwen3.8 Max: 使用するモデルを選択・切り替え」** から選んでください (選択結果がここに保存されます)。\n\n手動で書く場合の形式:\n- `ollama:qwen3.8:27b` — Ollama のモデルタグ\n- `gguf:unsloth/Qwen3.8-27B-GGUF/Qwen3.8-27B-UD-Q4_K_M.gguf` — HuggingFace の GGUF\n- `gguf-file:/path/to/model.gguf` — 端末内の GGUF ファイル"
+        },
+        "qwen38max.runtime.customBaseUrl": {
+          "type": "string",
+          "default": "http://127.0.0.1:11434/v1",
+          "description": "backend=custom のときに使う OpenAI 互換 base URL。"
+        },
+        "qwen38max.runtime.customApiKey": {
+          "type": "string",
+          "default": "",
+          "description": "backend=custom で必要な場合の API キー (ローカル利用では空のままで構いません)。"
+        },
+        "qwen38max.runtime.customModel": {
+          "type": "string",
+          "default": "",
+          "description": "backend=custom のときに使うモデル名。"
+        },
+        "qwen38max.runtime.llamaServerPort": {
+          "type": "number",
+          "default": 8977,
+          "description": "内蔵 llama.cpp サーバーが待ち受けるポート。"
+        },
+        "qwen38max.runtime.contextSize": {
+          "type": "number",
+          "default": 262144,
+          "markdownDescription": "モデルに開くコンテキスト窓 (トークン)。既定 `262144` は Qwen3.8-27B のネイティブ最大値です。\n\nこの値は llama.cpp の `-c` と Ollama の `num_ctx` に渡されます。\n\n**メモリ注意**: 窓を大きくすると KV キャッシュのメモリ使用量が増えます。メモリ不足で起動に失敗する場合は `32768` などに下げてください。ただし下げると `#qwen38max.context.compactAtTokens#` の閾値もそれに合わせて自動的に下がります (モデルの窓を超えて蓄積はできないため)。\n\nYaRN で最大 1,000,000 まで拡張可能ですが、別途モデル側の設定が必要です。"
+        },
+        "qwen38max.runtime.gpuLayers": {
+          "type": "number",
+          "default": -1,
+          "description": "GPU にオフロードする層数。-1 で可能な限り全て。0 で CPU のみ。"
+        },
+        "qwen38max.runtime.autoStart": {
+          "type": "boolean",
+          "default": true,
+          "description": "VS Code 起動時にローカルエンジンを自動起動する。"
+        },
+        "qwen38max.runtime.autoDownload": {
+          "type": "boolean",
+          "default": true,
+          "description": "初回にランタイムとモデルを自動ダウンロードする (完全無料・APIキー不要)。"
+        },
+        "qwen38max.runtime.lowMemory": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "on",
+            "off"
+          ],
+          "enumDescriptions": [
+            "空き RAM とモデルサイズを比べて自動判定する (推奨)",
+            "常に低 RAM モードで動かす (常駐 RAM を最小化するが大幅に遅くなる)",
+            "常に通常モードで動かす (速いが RAM を要求する)"
+          ],
+          "default": "auto",
+          "order": 46,
+          "markdownDescription": "**低 RAM モード (層ストリーミング)**。\n\nTransformer は「ある瞬間に必要な重みは 1 層分だけ」なので、重み全体を RAM に常駐させる必要はありません。mmap でページを固定せずに読み込むと、カーネルは「いま計算中の層」だけを RAM に置き、残りは必要に応じて読み直します。\n\n- **精度は一切変わりません**。演算に使う数値は元の量子化重みそのままなので、出力は bit 単位で同一です。\n- **代償は速度**です。毎トークンで重み全体をディスクから読み直すため、27B 級 q8_0 + NVMe Gen4 でおよそ `0.2 tok/s`、通常モードの数十分の一になります。\n- 文脈長も自動で予算内に絞られます。KV キャッシュは重みと違い文脈長に比例して増え、262,144 トークンでは KV だけで 64 GiB を要するためです。\n\n`Qwen3.8 Max: RAM 使用量の計画を表示` コマンドで内訳と試算を確認できます。"
+        },
+        "qwen38max.runtime.kvCacheType": {
+          "type": "string",
+          "enum": [
+            "f16",
+            "q8_0",
+            "q4_0"
+          ],
+          "enumDescriptions": [
+            "f16 (既定・非可逆な劣化なし)",
+            "q8_0 (KV を約 1/2 に。長い文脈を保てるが KV は非可逆)",
+            "q4_0 (KV を約 1/4 に。文脈は最も長く保てるが劣化が大きい)"
+          ],
+          "default": "f16",
+          "order": 47,
+          "markdownDescription": "**KV キャッシュの量子化型**。低 RAM モードで文脈長を稼ぐために使います。\n\n重みの量子化と違い、**KV の量子化は非可逆**です。「性能を完全にそのまま」保ちたい場合は `f16` のままにしてください。\n\n`q8_0` にすると同じ RAM でおよそ 2 倍、`q4_0` でおよそ 3.5 倍の文脈長を確保できますが、長文での参照精度がわずかに落ちます。"
+        },
+        "qwen38max.generation.useRecommendedSampling": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "Qwen3.8 [公式推奨](https://huggingface.co/Qwen/Qwen3.8-27B#best-practices)のサンプリング値を自動적용する (推奨)。\n\n- 思考モード: `temperature=1.0`, `top_p=0.95`, `top_k=20`, `presence_penalty=0.0`\n- 非思考モード: `temperature=0.7`, `top_p=0.80`, `top_k=20`, `presence_penalty=1.5`\n\n`false` にすると下の `temperature` / `topP` の値が使われます。"
+        },
+        "qwen38max.generation.temperature": {
+          "type": "number",
+          "default": 1,
+          "markdownDescription": "サンプリング温度。`useRecommendedSampling` が `false` のときのみ使われます。"
+        },
+        "qwen38max.generation.topP": {
+          "type": "number",
+          "default": 0.95,
+          "markdownDescription": "top-p サンプリング。`useRecommendedSampling` が `false` のときのみ使われます。"
+        },
+        "qwen38max.generation.maxTokens": {
+          "type": "number",
+          "default": 8192,
+          "markdownDescription": "1 回の応答で生成する最大トークン数 (既定 `8192`)。\n\n打ち切られても **自動継続**で続きが生成されるため、小さくても出力は途切れません。\n\n**注意**: この値は `#qwen38max.runtime.contextSize#` から差し引かれて自動要約の閾値が決まります。大きくしすぎると `#qwen38max.context.compactAtTokens#` の 250,000 に到達する前に圧縮が発火します。"
+        },
+        "qwen38max.generation.thinking": {
+          "type": "boolean",
+          "default": true,
+          "description": "思考モード (<think>) を有効にし、思考内容を UI で閲覧できるようにする。Qwen3.8 は既定で思考モードです。"
+        },
+        "qwen38max.generation.reasoningEffort": {
+          "type": "string",
+          "enum": [
+            "xhigh",
+            "medium",
+            "low"
+          ],
+          "enumDescriptions": [
+            "複雑なタスク向けの徹底分析 (Qwen3.8 既定)",
+            "精度と速度の両立",
+            "速度とコストを優先した簡潔な思考"
+          ],
+          "default": "xhigh",
+          "markdownDescription": "Qwen3.8 の推論深度 (`reasoning_effort`)。思考モードが有効なときに適用されます。\n\n**注意**: マルチターンのエージェントタスクでは、`low` にしても総所要時間が短くなるとは限りません。分析不足で失敗・再試行が増え、かえって遅くなる場合があります。"
+        },
+        "qwen38max.generation.preserveThinking": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "Qwen3.8 の `preserve_thinking`。過去メッセージの思考ブロックも保持して推論トレースを引き継ぎます。エージェント用途では判断の一貫性と KV キャッシュ効率が上がるため既定で有効です。"
+        },
+        "qwen38max.autoContinue.enabled": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "文字数 / トークン上限に達しても、ユーザーの再入力なしで自動的に続きを生成し作業を再開する。"
+        },
+        "qwen38max.autoContinue.maxRounds": {
+          "type": "number",
+          "default": 64,
+          "minimum": 0,
+          "maximum": 1000,
+          "markdownDescription": "**1 回の推論呼び出しの中で**自動継続する最大回数。\n\nこれは 1 呼び出しあたりの予算にすぎず、**作業の終わりではありません**。ここを使い切っても出力が途中なら、上位のループが続きを生成して作業を継続します (途中で打ち切られることはありません)。\n\n通常は変更する必要がありません。"
+        },
+        "qwen38max.autoContinue.autoResumeOnIdle": {
+          "type": "boolean",
+          "default": true,
+          "description": "中断・失敗・停止を検知した場合も自動でタスクを再開する。"
+        },
+        "qwen38max.neverRefuse.enabled": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "「非現実的」「不可能」等の拒否・尻込みを検出したら、自動で方針を分解し必ず着手させる (拒否防止ガード)。"
+        },
+        "qwen38max.neverRefuse.maxRetries": {
+          "type": "number",
+          "default": 4,
+          "description": "拒否検出時の再指示リトライ回数。"
+        },
+        "qwen38max.search.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Web 検索ツールを有効にする (APIキー不要)。"
+        },
+        "qwen38max.search.maxResults": {
+          "type": "number",
+          "default": 8,
+          "description": "1 検索あたりの取得件数。"
+        },
+        "qwen38max.search.freshnessDefault": {
+          "type": "string",
+          "enum": [
+            "any",
+            "hour",
+            "day",
+            "week",
+            "month"
+          ],
+          "default": "any",
+          "description": "既定の鮮度フィルタ。`hour` で直近1時間 (数分前) の情報を優先します。"
+        },
+        "qwen38max.search.fetchPageContent": {
+          "type": "boolean",
+          "default": true,
+          "description": "検索結果ページの本文も取得して要約材料にする。"
+        },
+        "qwen38max.swarm.maxAgents": {
+          "type": "number",
+          "default": 1000,
+          "maximum": 1000,
+          "minimum": 1,
+          "description": "同時に存在できるエージェントの最大数 (最大1000体)。"
+        },
+        "qwen38max.swarm.concurrency": {
+          "type": "number",
+          "default": 6,
+          "description": "同時に推論を走らせる本数。エージェント数とは別で、端末性能に応じて調整します (1000体は協調キューで並行動作)。"
+        },
+        "qwen38max.swarm.defaultAgents": {
+          "type": "number",
+          "default": 8,
+          "description": "タスク依頼時に既定で立ち上げるエージェント数。"
+        },
+        "qwen38max.swarm.allowSpawn": {
+          "type": "boolean",
+          "default": true,
+          "description": "エージェントが自分で子エージェントを増やせるようにする。"
+        },
+        "qwen38max.swarm.consultRounds": {
+          "type": "number",
+          "default": 2,
+          "description": "エージェント同士が相談し合う既定ラウンド数。"
+        },
+        "qwen38max.swarm.showThoughts": {
+          "type": "boolean",
+          "default": true,
+          "description": "エージェントの思考とエージェント間の会話を UI に流す。"
+        },
+        "qwen38max.tools.shellEnabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "シェルコマンド実行ツールを許可する。"
+        },
+        "qwen38max.tools.shellRequireApproval": {
+          "type": "boolean",
+          "default": true,
+          "description": "危険なコマンドの実行前に確認する。"
+        },
+        "qwen38max.tools.writeRequireApproval": {
+          "type": "boolean",
+          "default": false,
+          "description": "ファイル書き込み前に確認する。"
+        },
+        "qwen38max.log.level": {
+          "type": "string",
+          "enum": [
+            "error",
+            "warn",
+            "info",
+            "debug",
+            "trace"
+          ],
+          "default": "info",
+          "description": "ログ出力レベル。"
+        },
+        "qwen38max.context.autoCompact": {
+          "type": "boolean",
+          "default": true,
+          "order": 40,
+          "markdownDescription": "コンテキスト長が閾値に達したとき、それ以前の会話履歴と作業内容を **Qwen3.8 自身に要約させて自動圧縮**します。ユーザーが返信をやり直す必要はなく、要約直後にそのまま作業が続きます。"
+        },
+        "qwen38max.context.compactAtTokens": {
+          "type": "number",
+          "default": 250000,
+          "minimum": 2000,
+          "maximum": 1048576,
+          "order": 41,
+          "markdownDescription": "この推定トークン数に達したら自動要約・圧縮を実行します (既定 `250000`)。\n\nQwen3.8-27B のネイティブコンテキストは 262,144 トークンなので、既定値はその内側に収まります。\n\n**注意**: `#qwen38max.runtime.contextSize#` から `#qwen38max.generation.maxTokens#` を引いた値のほうが小さい場合は、そちらが優先されて先に圧縮が発火します (モデルの窓を超えられないため)。250,000 で発火させたい場合は `runtime.contextSize` を 262144 に設定してください。"
+        },
+        "qwen38max.context.keepRecentMessages": {
+          "type": "number",
+          "default": 12,
+          "minimum": 2,
+          "maximum": 200,
+          "order": 42,
+          "markdownDescription": "圧縮時に、要約せずそのまま残す直近メッセージの件数。ツール呼び出しとその結果が分断されないよう、境界は自動調整されます。"
+        },
+        "qwen38max.context.summaryMaxTokens": {
+          "type": "number",
+          "default": 6000,
+          "minimum": 512,
+          "maximum": 32768,
+          "order": 43,
+          "description": "要約の生成に使う最大トークン数。大きくすると要約が詳細になりますが、圧縮率は下がります。"
+        },
+        "qwen38max.context.maxSummaryChars": {
+          "type": "number",
+          "default": 24000,
+          "minimum": 1000,
+          "maximum": 200000,
+          "order": 44,
+          "description": "生成された要約本文の最大文字数。超過分は切り詰められます。"
+        },
+        "qwen38max.context.maxMessageChars": {
+          "type": "number",
+          "default": 4096,
+          "minimum": 0,
+          "maximum": 1000000,
+          "order": 45,
+          "markdownDescription": "自動要約メッセージ 1 通の最大文字数 (見出しと指示文を含む全体)。送信先に入力文字数制限がある場合に合わせてください。既定 `4096`。\n\n上限を超える場合、末尾を切り落とすのではなく**見出し単位**で 重要度の低い節 (`完了した作業` → `決定事項` → `重要な事実` → `現在の状態`) から削り、`目的` と `未完了のタスク` は必ず残します。\n\n`0` を指定すると無制限になります (制限のない送信先向け)。"
+        },
+        "qwen38max.context.maxTranscriptChars": {
+          "type": "number",
+          "default": 200000,
+          "minimum": 4000,
+          "maximum": 2000000,
+          "order": 45,
+          "description": "要約のためにモデルへ読ませる会話ログの最大文字数。1 件あたりの割当はメッセージ件数から自動計算されます。"
+        },
+        "qwen38max.context.notifyOnCompact": {
+          "type": "boolean",
+          "default": true,
+          "order": 46,
+          "description": "自動要約が発生したことをチャットとスウォームビューに通知表示します。"
+        },
+        "qwen38max.runtime.specType": {
+          "type": "string",
+          "enum": [
+            "none",
+            "ngram-mod",
+            "ngram-simple",
+            "ngram-map-k",
+            "draft-eagle3"
+          ],
+          "enumDescriptions": [
+            "無効 (最も遅い)",
+            "ngram-mod (既定・追加 RAM 約 16MB・思考の反復や要約に強い)",
+            "ngram-simple (追加 RAM 0・コードの書き換えに強い)",
+            "ngram-map-k (追加 RAM 約 8MB・長い繰り返しに強い)",
+            "draft-eagle3 (最速だが約 1GiB を常駐するため RAM が増える)"
+          ],
+          "default": "ngram-mod",
+          "order": 48,
+          "markdownDescription": "**投機的デコードの方式**。出力を一切変えずに生成を速くします。\n\n投機的デコードは「小さな予測でトークン候補をまとめて作り、本体モデルが一括で検証する」手法です。検証は本体モデルが行うため、**出力の確率分布が厳密に同一であることが数学的に証明されています** ([Leviathan et al., arXiv:2211.17192](https://arxiv.org/abs/2211.17192))。つまり品質を犠牲にしません。\n\n既定の `ngram-mod` はドラフトモデルを持たない自己投機なので、**追加 RAM が約 16MB しかありません** (27GiB のモデルに対して 0.06%)。\n\n`draft-eagle3` は最大 6.5 倍まで伸びますが約 1GiB を常駐するため、「RAM を増やさない」ことを優先する既定では選ばれません。選択した場合は起動時に警告し、投機なしに落とします。\n\n効果は作業内容に依存します。文脈中の語句をそのまま再利用する作業(コードの書き換え・要約・推論モデルの思考の反復) で最も効きます。"
+        },
+        "qwen38max.runtime.specDraftMax": {
+          "type": "number",
+          "default": 64,
+          "minimum": 0,
+          "maximum": 512,
+          "order": 49,
+          "markdownDescription": "**投機的デコードの最大ドラフト長** (`--spec-draft-n-max`)。\n\n1 回の検証で何トークン先まで予測を試みるかです。長くすると当たったときの利得が大きくなりますが、外れたときの無駄も増えます。`0` で llama.cpp の既定に任せます。\n\n受理率 p・ドラフト長 k のとき、1 回の検証で確定する期待トークン数は `(1 - p^(k+1)) / (1 - p)` です。p が低いと k を伸ばしてもほぼ改善しません。"
+        },
+        "qwen38max.runtime.cacheReuse": {
+          "type": "number",
+          "default": 256,
+          "minimum": 0,
+          "maximum": 8192,
+          "order": 50,
+          "markdownDescription": "**前置き計算の再利用の最小チャンク** (`--cache-reuse`)。\n\n同じ system prompt やツール定義を毎回ゼロから計算し直す無駄を省きます。計算を飛ばすだけなので**出力は変わりません**。`0` で無効。\n\nスウォームでは全エージェントが同じ前置きを共有するため、ここが効きます。"
+        },
+        "qwen38max.runtime.flashAttention": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "on",
+            "off"
+          ],
+          "enumDescriptions": [
+            "対応ビルドなら有効にする (推奨)",
+            "常に有効にする",
+            "無効にする (最下位ビットまで再現したい場合のみ)"
+          ],
+          "default": "auto",
+          "order": 51,
+          "markdownDescription": "**アテンションのタイル化** (`--flash-attn`)。\n\n**代償を一切払わずに RAM を減らせる唯一の設定です。**\n\nllama.cpp の既定は注意スコア行列 `QK^T` を fp32 で丸ごと確保します。文脈 262,144 では\n\n```\n64 head x 512 ubatch x 262144 ctx x 4 B = 32 GiB\n```\n\nとなり、**モデルの重み総量 26.72 GiB より大きい**単一項になります。タイル化するとスコア行列を実体化しなくなり、常駐は文脈長に依存しない約 48 MiB になります (arXiv:2205.14135)。\n\n- **速度**: 落ちません。メモリ帯域の往復が減るので**むしろ速くなります**。\n- **品質**: 落ちません。近似ではなく厳密な注意機構を計算します。\n\n変わるのは浮動小数の総和順序、つまり最下位ビットの再現性だけです。bit 単位の再現性が必要な用途では `off` にしてください。"
+        },
+        "qwen38max.runtime.ubatch": {
+          "type": "number",
+          "default": 0,
+          "minimum": 0,
+          "maximum": 4096,
+          "order": 52,
+          "markdownDescription": "**物理バッチ長** (`-ub` / `--ubatch-size`)。`0` で llama.cpp の既定 (512) に任せます。\n\n注意スコア行列は ubatch に**線形**なので、ここを下げれば RAM は確実に減ります (512 → 32 で文脈 262,144 なら 30 GiB の節約)。\n\n⚠️ ただし ubatch は前置き計算 (prefill) の並列度そのものなので、**下げると前置きが遅くなります**。これは代償のある設定なので既定は `0` (触らない) です。RAM を優先したい場合だけ設定してください。\n\n代償なしで済ませたい場合は、代わりに `#qwen38max.runtime.flashAttention#` を使ってください。"
+        },
+        "qwen38max.neverStop.noProgressBudget": {
+          "type": "number",
+          "default": 24,
+          "minimum": 1,
+          "maximum": 100000,
+          "order": 53,
+          "markdownDescription": "**無進捗で連続して回せる反復回数。**\n\n以前は「反復上限」で固定回数を打ち切っていたため、順調に前進していても回数を使い切った瞬間に作業が止まっていました。\n\nこの設定は上限の意味を変えたものです。**検証可能な前進 (成功したツール実行) があるたびに予算は回復する**ため、前進し続けている限り作業は止まりません。前進が完全に途絶えたときだけ、この回数で区切って報告します。"
+        },
+        "qwen38max.neverStop.progressRefill": {
+          "type": "number",
+          "default": 8,
+          "minimum": 1,
+          "maximum": 10000,
+          "order": 54,
+          "markdownDescription": "検証可能な前進 1 件で回復する反復回数。大きいほど粘り強く作業を続けます。"
+        },
+        "qwen38max.neverStop.hardCapIterations": {
+          "type": "number",
+          "default": 100000,
+          "minimum": 0,
+          "maximum": 100000000,
+          "order": 55,
+          "markdownDescription": "総反復の絶対上限。**`0` で文字どおり無制限**になります。\n\n既定で上限を残しているのは、前進の判定自体にバグがあった場合に暴走を止める最後の砦が必要なためです。既定の 100,000 回は通常の作業では到達しません。"
+        },
+        "qwen38max.neverStop.maxLengthContinuations": {
+          "type": "number",
+          "default": 512,
+          "minimum": 0,
+          "maximum": 1000000,
+          "order": 56,
+          "markdownDescription": "出力上限で切れたときに続きを生成する回数の上限。`0` で無制限。\n\n継続は「同じ 1 手の続き」であり作業の前進ではないため、前進による回復の対象外です。ここを無制限にすると、永久に上限で切れ続けるモデルで無限ループになります。"
+        },
+        "qwen38max.neverStop.maxRecoveries": {
+          "type": "number",
+          "default": 256,
+          "minimum": 0,
+          "maximum": 1000000,
+          "order": 57,
+          "markdownDescription": "推論失敗からの自動復帰を試みる回数の上限。`0` で無制限。"
+        },
+        "qwen38max.neverStop.maxTaskAttempts": {
+          "type": "number",
+          "default": 12,
+          "minimum": 0,
+          "maximum": 100000,
+          "order": 58,
+          "markdownDescription": "スウォームで 1 つのタスクを再試行する回数。**`0` で無制限**。\n\n以前は 3 回で失敗として永久に見捨てていました。なお「予算切れによる未完成」は失敗ではないため、この回数を消費せず必ず引き継がれます。"
+        },
+        "qwen38max.neverStop.inferenceAttempts": {
+          "type": "number",
+          "default": 12,
+          "minimum": 2,
+          "maximum": 64,
+          "order": 59,
+          "markdownDescription": "1 回の推論呼び出しの中での再試行回数。サーバー起動待ちなどの一時障害をここで吸収します。"
+        },
+        "qwen38max.neverStop.autoEscalate": {
+          "type": "boolean",
+          "default": true,
+          "order": 60,
+          "markdownDescription": "**予算切れのときに作業を引き継いで継続します。**\n\n無効にすると従来どおり、未完成でもその場で打ち切って報告します (未完成の作業が完了扱いになる可能性があります)。"
+        },
+        "qwen38max.neverStop.stallSeconds": {
+          "type": "number",
+          "default": 180,
+          "minimum": 0,
+          "maximum": 86400,
+          "order": 61,
+          "markdownDescription": "前進が無いまま経過してよい秒数 (既定 180)。\n\n回数の上限だけでは「1 反復が非常に遅い」障害を防げません。推論サーバーが応答しない場合、回数が残っていても画面上は何時間も無反応になり得ます。**前進があるたびに時計はリセットされる**ため、正常な長時間作業が切られることはありません。\n\n`0` にすると時間による打ち切りを無効化します。"
+        },
+        "qwen38max.runtime.lmStudioBaseUrl": {
+          "type": "string",
+          "default": "",
+          "order": 13,
+          "markdownDescription": "LM Studio / LM Studio Bionic のベース URL。\n\n空欄なら `http://127.0.0.1:1234/v1` と `http://localhost:1234/v1` を自動で探します。LM Studio 側でポートを変更している場合のみ指定してください (例: `http://127.0.0.1:5678/v1`)。\n\n`/v1` の付け忘れやスキーム省略は自動補完されます。"
+        },
+        "qwen38max.runtime.lmStudioModel": {
+          "type": "string",
+          "default": "",
+          "order": 14,
+          "markdownDescription": "LM Studio で使うモデル識別子。\n\n**空欄推奨。** 空欄ならロード済みモデルを自動取得し、Qwen 系を優先して選びます。手で入力すると綴り違いで 404 になり「接続に失敗」と見えるだけの事故になりがちです。\n\nLM Studio の JIT ロードを使う場合など、一覧に出ないモデルを指定したいときにだけ設定してください。"
+        }
+      }
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run package",
+    "compile": "node esbuild.js",
+    "watch": "node esbuild.js --watch",
+    "package": "node esbuild.js --production",
+    "typecheck": "tsc --noEmit",
+    "lint": "tsc --noEmit",
+    "test": "node --test test/*.test.js",
+    "vsix": "npm run package && node scripts/check-bundle.js && npx --yes @vscode/vsce package --no-dependencies",
+    "check:bundle": "node scripts/check-bundle.js"
+  },
+  "devDependencies": {
+    "@types/node": "^20.14.0",
+    "@types/vscode": "^1.85.0",
+    "esbuild": "^0.23.0",
+    "typescript": "^5.5.4"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/daoke173-pixel/beat_opus5.git"
+  }
+}
